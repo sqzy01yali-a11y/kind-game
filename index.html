@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>趣味练字与记忆小游戏</title>
+  <style>
+    :root {
+      --bg: #FFF9F0;
+      --card: #FFFFFF;
+      --primary: #FF7A45;
+      --primary-dark: #E55E2B;
+      --accent: #FFB74D;
+      --text: #3A322C;
+      --muted: #7C6F66;
+      --danger: #D92D20;
+      --danger-bg: #FEF3F2;
+      --success: #16A34A;
+      --border: #F1E3D3;
+      --grid-size: 360px;
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --grid-size: min(88vw, 340px);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 16px;
+      box-shadow: 0 6px 20px rgba(255, 122, 69, 0.08);
+    }
+
+    .score-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      background: #FFF3E8;
+      border: 1.5px solid #FFD4B8;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 14px;
+      transition: transform 0.2s, background 0.2s, color 0.2s;
+    }
+
+    .badge.save-ok {
+      background: #ECFDF3;
+      border-color: #ABEFC6;
+      color: #067647;
+      font-size: 12px;
+    }
+
+    .badge.flash-danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+      transform: scale(1.08);
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.secondary {
+      background: #F5ECE3;
+      color: var(--text);
+    }
+
+    button.outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 2px solid var(--primary);
+    }
+
+    button.pulse-guide {
+      animation: pulseGlow 1.3s infinite;
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 122, 69, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 122, 69, 0); }
+    }
+
+    .home-panel {
+      margin-top: 16px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .mode-card {
+      background: #FFFDF9;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .mode-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .mode-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .level-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .level-pill {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 999px;
+      background: #F5ECE3;
+      color: var(--text);
+      border: 1.5px solid transparent;
+    }
+
+    .level-pill.active {
+      background: #FFF3E8;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .manual-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input[type="text"] {
+      width: 80px;
+      height: 46px;
+      font-size: 24px;
+      text-align: center;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      font-weight: 700;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .quick-chars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .quick-char {
+      padding: 6px 12px;
+      font-size: 16px;
+      border-radius: 10px;
+      background: #FFF8F0;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .summary-section {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      text-align: left;
+    }
+
+    @media (max-width: 760px) {
+      .summary-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .summary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .char-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .char-chip {
+      border: 1.5px solid var(--border);
+      background: #FFF8F0;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.25;
+      min-width: 58px;
+    }
+
+    .char-chip small {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .char-chip.due {
+      background: #FEF3F2;
+      border-color: #FDA29B;
+      color: #B42318;
+    }
+
+    .practice-view {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .practice-view.active {
+      display: block;
+    }
+
+    .dictation-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FFF4E5;
+      border: 2px dashed #FF9E6D;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .dictation-banner.active {
+      display: flex;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 2px solid var(--border);
+      padding: 12px 8px;
+      font-size: 14px;
+    }
+
+    .step-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .stage-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      text-align: center;
+      position: relative;
+    }
+
+    .mode-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .review-progress {
+      display: none;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #EEF7FF;
+      color: #1D4ED8;
+      font-weight: 700;
+      font-size: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .review-progress.active {
+      display: flex;
+    }
+
+    .pinyin-display {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      min-height: 40px;
+      margin-bottom: 6px;
+    }
+
+    .writer-wrap {
+      position: relative;
+      width: var(--grid-size);
+      height: var(--grid-size);
+      margin: 0 auto;
+      border: 3px solid #D9C3AE;
+      border-radius: 18px;
+      background:
+        linear-gradient(to right, transparent 49.5%, rgba(255, 122, 69, 0.35) 49.5%, rgba(255, 122, 69, 0.35) 50.5%, transparent 50.5%),
+        linear-gradient(to bottom, transparent 49.5%, rgba(255, 122, 69, 0.35) 49.5%, rgba(255, 122, 69, 0.35) 50.5%, transparent 50.5%),
+        #FFFDF9;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .writer-wrap::before,
+    .writer-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(45deg, transparent 49.6%, rgba(255, 122, 69, 0.16) 49.6%, rgba(255, 122, 69, 0.16) 50.4%, transparent 50.4%),
+        linear-gradient(-45deg, transparent 49.6%, rgba(255, 122, 69, 0.16) 49.6%, rgba(255, 122, 69, 0.16) 50.4%, transparent 50.4%);
+    }
+
+    .writer-wrap.shake {
+      border-color: var(--danger);
+      animation: shakeX 0.38s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    .minus-badge {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      background: var(--danger);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 900;
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(217, 45, 32, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .minus-badge.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .think-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(254, 243, 242, 0.95);
+      z-index: 30;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 12px;
+    }
+
+    .think-overlay.active {
+      display: flex;
+    }
+
+    .think-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--danger);
+    }
+
+    .think-desc {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .status-text {
+      margin-top: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      min-height: 24px;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .breakdown-cell {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      background: #FFFDF9;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+    }
+
+    details.diag {
+      margin-top: 14px;
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    pre.diag-log {
+      max-height: 120px;
+      overflow: auto;
+      background: #FAF6F0;
+      padding: 8px;
+      border-radius: 8px;
+      margin: 6px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="score-group">
+        <div id="scoreBadge" class="badge">⭐ 积分：<span id="scoreVal">0</span></div>
+        <div class="badge">🌺 大红花：<span id="flowerVal">0</span></div>
+        <div class="badge">🏆 奖状：<span id="certVal">0</span></div>
+        <div id="saveBadge" class="badge save-ok">💾 已自动保存</div>
+      </div>
+      <div class="score-group">
+        <button id="soundToggle" class="secondary" type="button">🔊 音效：开</button>
+        <button id="startReviewBtn" class="outline" type="button">📅 今日复习 (<span id="dueCount">0</span>)</button>
+        <button id="certBtn" class="secondary" type="button">查看奖状</button>
+      </div>
+    </div>
+
+    <div id="homeView">
+      <div class="home-panel">
+        <div style="font-size:24px;font-weight:900;">✏️ 趣味练字小游戏</div>
+        <div style="font-size:14px;color:var(--muted);margin-top:4px;">先看笔顺动画 → 再描红练习（自动进入）→ 最后空白默写</div>
+
+        <div class="mode-grid">
+          <div class="mode-card">
+            <div class="mode-title">🎯 手动输入生字</div>
+            <div class="mode-desc">想练哪个字就输入哪个字，默写完成后自动回到首页</div>
+            <div class="manual-row">
+              <input id="charInput" type="text" maxlength="1" placeholder="字" />
+              <button id="startManualBtn" type="button">开始学习</button>
+            </div>
+            <div id="quickChars" class="quick-chars"></div>
+          </div>
+
+          <div class="mode-card">
+            <div class="mode-title">🎲 随机练习（由简到难）</div>
+            <div class="mode-desc">精选一年级适中生字，按 3～4 画 → 5～6 画 → 7～8 画循序渐进</div>
+            <div class="level-pills">
+              <button class="level-pill active" data-level="easy" type="button">初级（3~4画）</button>
+              <button class="level-pill" data-level="medium" type="button">中级（5~6画）</button>
+              <button class="level-pill" data-level="hard" type="button">进阶（7~8画）</button>
+            </div>
+            <button id="startRandomBtn" type="button" style="width:100%;font-size:17px;padding:12px;">开始随机闯关 🚀</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-section">
+        <div class="summary-card">
+          <div class="summary-head">
+            <span>📅 今日需要复习的字</span>
+            <button id="reviewAllBtn" class="outline" type="button" style="padding:5px 10px;font-size:13px;">一键复习</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">刚练完的字会优先进入复习清单，写对后按记忆曲线自动排期</div>
+          <div id="todayReviewList" class="char-chips"></div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-head">
+            <span>📚 已学字汇总（共 <span id="learnedCount">0</span> 字）</span>
+            <div style="display:flex;gap:6px;">
+              <button id="exportBtn" class="secondary" type="button" style="padding:5px 10px;font-size:12px;">导出记录</button>
+              <button id="importBtn" class="secondary" type="button" style="padding:5px 10px;font-size:12px;">导入记录</button>
+              <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" />
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">点击任意已学字可以单独重练；退出重进自动保留</div>
+          <div id="learnedList" class="char-chips"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="practiceView" class="practice-view">
+      <div class="mode-bar">
+        <button id="backHomeBtn" class="secondary" type="button">🏠 返回首页</button>
+        <div id="modeLabel" style="font-weight:800;color:var(--muted);">当前模式：手动学习</div>
+        <button id="animateBtn" class="secondary" type="button">▶ 重播动画</button>
+      </div>
+
+      <div id="dictationBanner" class="dictation-banner">
+        <span>🎧 默写模式：请看上方拼音，在超大田字格里写出这个字！</span>
+        <button id="peekBtn" class="outline" type="button">👀 偷看提示 (1.5秒)</button>
+      </div>
+
+      <div class="steps">
+        <button class="step-btn active" data-step="animate" type="button">1. 看动画与笔顺</button>
+        <button id="stepTraceBtn" class="step-btn" data-step="trace" type="button">2. 描红练习</button>
+        <button class="step-btn" data-step="quiz" type="button">3. 空白默写挑战</button>
+      </div>
+
+      <div class="stage-card">
+        <div id="reviewProgress" class="review-progress">
+          <span id="reviewProgressText">今日复习 1 / 1</span>
+          <button id="skipReviewBtn" class="secondary" type="button" style="padding:5px 10px;font-size:13px;">下一个字 →</button>
+        </div>
+
+        <div id="pinyinDisplay" class="pinyin-display"></div>
+
+        <div id="writerWrap" class="writer-wrap">
+          <div id="minusBadge" class="minus-badge">❌ 写错啦！-1 分</div>
+          <div id="thinkOverlay" class="think-overlay">
+            <div class="think-title">✋ 先停下来想一想</div>
+            <div id="thinkDesc" class="think-desc">这一笔拐角或钩的方向有点偏啦，先观察一下正确笔顺再落笔。</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <button id="resumeBtn" type="button">我知道了，继续写</button>
+              <button id="showHintFromOverlayBtn" class="outline" type="button">看一眼提示</button>
+            </div>
+          </div>
+          <div id="writerContainer"></div>
+        </div>
+
+        <div id="statusText" class="status-text">准备就绪</div>
+        <div id="breakdownGrid" class="breakdown-grid"></div>
+
+        <details class="diag">
+          <summary>判题排查记录（自动收集，无需打开控制台）</summary>
+          <pre id="diagLog" class="diag-log"></pre>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal-card">
+      <div id="modalTitle" style="font-size:24px;font-weight:900;color:var(--primary-dark);"></div>
+      <div id="modalBody" style="margin:14px 0;line-height:1.7;"></div>
+      <button id="modalCloseBtn" type="button">太棒了！</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"
+    onerror="this.src='https://unpkg.com/hanzi-writer@3.5/dist/hanzi-writer.min.js'"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.18.2/dist/index.js"
+    onerror="this.src='https://unpkg.com/pinyin-pro@3.18.2/dist/index.js'"></script>
+
+  <script>
+    const STORAGE_KEY = "kids_writing_game_v4";
+    const LEGACY_KEYS = ["kids_writing_game_v3", "kids_writing_game_v2", "kids_writing_game_v1"];
+    const QUICK_CHARS = ["天", "地", "日", "月", "水", "火", "山", "手", "小", "心", "木", "飞"];
+    const EBBINGHAUS_DAYS = [1, 2, 4, 7, 15];
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const GRADED_CHARS = {
+      easy: [
+        "口", "日", "月", "山", "小", "水", "火", "木", "天", "手",
+        "牛", "云", "风", "少", "中", "心", "飞", "牙", "巴", "见",
+        "王", "开", "公", "长", "比", "方", "元", "午", "尺"
+      ],
+      medium: [
+        "禾", "田", "目", "石", "立", "正", "本", "平", "东", "西",
+        "北", "头", "里", "可", "叶", "白", "自", "己", "去", "来",
+        "多", "有", "在", "后", "全", "回", "竹", "衣", "同", "用",
+        "妈", "好", "会", "走", "只", "早", "虫", "光", "向", "地"
+      ],
+      hard: [
+        "你", "我", "他", "雨", "花", "果", "林", "明", "把", "们",
+        "问", "更", "出", "鸟", "车", "马", "门", "学", "季", "就",
+        "和", "儿", "草", "芽", "呀", "吧", "呢", "听", "男", "女",
+        "秋", "冬", "春", "夏", "高", "校", "国", "红"
+      ]
+    };
+
+    let state = loadState();
+    let appMode = "manual";
+    let selectedLevel = "easy";
+    let randomLevelProgress = 0;
+
+    let currentChar = "天";
+    let currentStep = "animate";
+    let writer = null;
+    let charData = null;
+
+    let reviewQueue = [];
+    let reviewIndex = 0;
+
+    let strokeSoftMisses = {};
+    let isThinkPaused = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let diagLines = [];
+
+    function normalizeState(obj) {
+      return {
+        score: Number(obj && obj.score) || 0,
+        flowers: Number(obj && obj.flowers) || 0,
+        certs: Number(obj && obj.certs) || 0,
+        completedWords: Number(obj && obj.completedWords) || 0,
+        memory: (obj && typeof obj.memory === "object" && obj.memory) ? obj.memory : {},
+        selectedLevel: (obj && obj.selectedLevel) || "easy",
+        randomLevelProgress: Number(obj && obj.randomLevelProgress) || 0
+      };
+    }
+
+    function loadState() {
+      const keys = [STORAGE_KEY, ...LEGACY_KEYS];
+      for (const k of keys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) {
+            const parsed = normalizeState(JSON.parse(raw));
+            if (k !== STORAGE_KEY) {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+            }
+            return parsed;
+          }
+        } catch (_) {}
+      }
+      try {
+        if (window.name && window.name.startsWith("WRITING_GAME_BACKUP:")) {
+          const parsed = normalizeState(JSON.parse(window.name.slice("WRITING_GAME_BACKUP:".length)));
+          return parsed;
+        }
+      } catch (_) {}
+      return normalizeState({});
+    }
+
+    function setSaveStatus(text, ok = true) {
+      const el = document.getElementById("saveBadge");
+      if (!el) return;
+      el.textContent = text;
+      el.style.background = ok ? "#ECFDF3" : "#FEF3F2";
+      el.style.borderColor = ok ? "#ABEFC6" : "#FDA29B";
+      el.style.color = ok ? "#067647" : "#B42318";
+    }
+
+    function saveState() {
+      state.selectedLevel = selectedLevel;
+      state.randomLevelProgress = randomLevelProgress;
+      const serialized = JSON.stringify(state);
+      let saved = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        saved = true;
+      } catch (_) {}
+      try {
+        window.name = "WRITING_GAME_BACKUP:" + serialized;
+      } catch (_) {}
+      setSaveStatus(saved ? "💾 已自动保存" : "⚠️ 仅会话暂存（请导出）", saved);
+    }
+
+    function logDiag(msg) {
+      const ts = new Date().toLocaleTimeString();
+      diagLines.unshift(`[${ts}] ${msg}`);
+      diagLines = diagLines.slice(0, 30);
+      const el = document.getElementById("diagLog");
+      if (el) el.textContent = diagLines.join("\n");
+    }
+
+    function getPinyinText(ch) {
+      if (window.pinyinPro && window.pinyinPro.pinyin) {
+        return window.pinyinPro.pinyin(ch, { toneType: "symbol" });
+      }
+      return "";
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(130, now + 0.28);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === "reward") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(f, now + i * 0.09);
+            g.gain.setValueAtTime(0.12, now + i * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + i * 0.09);
+            o.stop(now + i * 0.09 + 0.24);
+          });
+        }
+      } catch (_) {}
+    }
+
+    function getTodayReviewChars() {
+      const now = Date.now();
+      const entries = Object.entries(state.memory || {});
+      if (!entries.length) return [];
+
+      const due = entries
+        .filter(([, rec]) => (rec.nextReviewAt || 0) <= now)
+        .sort((a, b) => (a[1].nextReviewAt || 0) - (b[1].nextReviewAt || 0))
+        .map(([ch]) => ch);
+
+      if (due.length > 0) return due;
+
+      return entries
+        .sort((a, b) => (a[1].stage || 1) - (b[1].stage || 1) || (a[1].lastReviewedAt || 0) - (b[1].lastReviewedAt || 0))
+        .slice(0, 6)
+        .map(([ch]) => ch);
+    }
+
+    function refreshHUD() {
+      document.getElementById("scoreVal").textContent = state.score;
+      document.getElementById("flowerVal").textContent = state.flowers;
+      document.getElementById("certVal").textContent = state.certs;
+
+      const todayList = getTodayReviewChars();
+      document.getElementById("dueCount").textContent = todayList.length;
+
+      const todayEl = document.getElementById("todayReviewList");
+      todayEl.innerHTML = "";
+      if (!todayList.length) {
+        todayEl.innerHTML = '<span style="font-size:13px;color:var(--muted);">先去学 1 个字，练完就会出现在这里啦！</span>';
+      } else {
+        const now = Date.now();
+        todayList.forEach((ch) => {
+          const rec = state.memory[ch] || {};
+          const isDue = (rec.nextReviewAt || 0) <= now;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "char-chip" + (isDue ? " due" : "");
+          btn.innerHTML = `<span>${ch}</span><small>${isDue ? "待复习" : "巩固"}</small>`;
+          btn.onclick = () => {
+            appMode = "review";
+            reviewQueue = [...todayList];
+            reviewIndex = reviewQueue.indexOf(ch);
+            showPracticeView();
+            loadCharacter(ch, "quiz");
+          };
+          todayEl.appendChild(btn);
+        });
+      }
+
+      const entries = Object.entries(state.memory || {}).sort(
+        (a, b) => (b[1].lastReviewedAt || 0) - (a[1].lastReviewedAt || 0)
+      );
+      document.getElementById("learnedCount").textContent = entries.length;
+      const learnedEl = document.getElementById("learnedList");
+      learnedEl.innerHTML = "";
+      if (!entries.length) {
+        learnedEl.innerHTML = '<span style="font-size:13px;color:var(--muted);">还没有学过字，快开始第一个字吧！</span>';
+      } else {
+        entries.forEach(([ch, rec]) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "char-chip";
+          btn.innerHTML = `<span>${ch}</span><small>${getPinyinText(ch)} · L${rec.stage || 1}</small>`;
+          btn.onclick = () => {
+            appMode = "manual";
+            showPracticeView();
+            loadCharacter(ch, "animate");
+          };
+          learnedEl.appendChild(btn);
+        });
+      }
+
+      const modeMap = {
+        manual: "当前模式：手动学习",
+        random: `当前模式：随机闯关（${selectedLevel === "easy" ? "初级 3~4画" : selectedLevel === "medium" ? "中级 5~6画" : "进阶 7~8画"}）`,
+        review: "当前模式：今日复习"
+      };
+      document.getElementById("modeLabel").textContent = modeMap[appMode] || "练字中";
+
+      const progEl = document.getElementById("reviewProgress");
+      if (appMode === "review" && reviewQueue.length > 0) {
+        progEl.classList.add("active");
+        document.getElementById("reviewProgressText").textContent =
+          `今日复习进度：${Math.min(reviewIndex + 1, reviewQueue.length)} / ${reviewQueue.length}（当前：${currentChar}）`;
+      } else {
+        progEl.classList.remove("active");
+      }
+    }
+
+    function showHomeView() {
+      document.getElementById("homeView").style.display = "block";
+      document.getElementById("practiceView").classList.remove("active");
+      refreshHUD();
+      const input = document.getElementById("charInput");
+      input.value = "";
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function showPracticeView() {
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("practiceView").classList.add("active");
+    }
+
+    function recordMemory(ch, isMastered) {
+      const prev = state.memory[ch] || { stage: 0, reps: 0 };
+      const nextStage = isMastered
+        ? Math.min((prev.stage || 0) + 1, EBBINGHAUS_DAYS.length)
+        : Math.max(prev.stage || 1, 1);
+      const days = EBBINGHAUS_DAYS[nextStage - 1] || 1;
+      state.memory[ch] = {
+        stage: nextStage,
+        reps: (prev.reps || 0) + 1,
+        lastReviewedAt: Date.now(),
+        nextReviewAt: isMastered ? Date.now() + days * DAY_MS : Date.now()
+      };
+      saveState();
+      refreshHUD();
+    }
+
+    function pickNextRandomChar() {
+      const pool = GRADED_CHARS[selectedLevel] || GRADED_CHARS.easy;
+      const unlearned = pool.filter((c) => !state.memory[c]);
+      const candidates = unlearned.length > 0 ? unlearned : pool;
+      const next = candidates[Math.floor(Math.random() * candidates.length)];
+
+      randomLevelProgress += 1;
+      if (randomLevelProgress >= 5) {
+        randomLevelProgress = 0;
+        if (selectedLevel === "easy") selectedLevel = "medium";
+        else if (selectedLevel === "medium") selectedLevel = "hard";
+        syncLevelPills();
+      }
+      saveState();
+      return next;
+    }
+
+    function syncLevelPills() {
+      document.querySelectorAll(".level-pill").forEach((p) => {
+        p.classList.toggle("active", p.dataset.level === selectedLevel);
+      });
+    }
+
+    function awardDictationSuccess(ch) {
+      state.score += 1;
+      state.completedWords += 1;
+      recordMemory(ch, true);
+
+      const newFlowers = Math.floor(state.score / 10);
+      const newCerts = Math.floor(state.score / 20);
+      let rewardMsg = "";
+
+      if (newFlowers > state.flowers) {
+        state.flowers = newFlowers;
+        rewardMsg += "🌺 恭喜获得一朵大红花！";
+        playTone("reward");
+      } else {
+        playTone("correct");
+      }
+      if (newCerts > state.certs) {
+        state.certs = newCerts;
+        rewardMsg += " 🏆 解锁荣誉奖状！";
+        playTone("reward");
+      }
+
+      saveState();
+      refreshHUD();
+
+      document.getElementById("statusText").textContent =
+        `🎉「${ch}」默写成功！+1 分${rewardMsg ? "，" + rewardMsg : ""}`;
+
+      if (rewardMsg) {
+        openModal("奖励解锁啦！", `宝贝写对「${ch}」啦！<br/>${rewardMsg}`);
+      }
+
+      setTimeout(() => {
+        if (appMode === "review") {
+          advanceReviewQueue();
+        } else if (appMode === "random") {
+          loadCharacter(pickNextRandomChar(), "animate");
+        } else {
+          showHomeView();
+        }
+      }, 1100);
+    }
+
+    function triggerPenalty(strokeNum, reason) {
+      state.score = Math.max(0, state.score - 1);
+      saveState();
+      refreshHUD();
+
+      playTone("wrong");
+      logDiag(`扣分：字=${currentChar}，第${strokeNum + 1}笔，原因=${reason}`);
+
+      const wrap = document.getElementById("writerWrap");
+      const badge = document.getElementById("minusBadge");
+      const scoreBadge = document.getElementById("scoreBadge");
+
+      wrap.classList.remove("shake");
+      void wrap.offsetWidth;
+      wrap.classList.add("shake");
+
+      scoreBadge.classList.add("flash-danger");
+      badge.classList.add("show");
+      setTimeout(() => {
+        badge.classList.remove("show");
+        scoreBadge.classList.remove("flash-danger");
+      }, 1100);
+
+      isThinkPaused = true;
+      document.getElementById("thinkDesc").textContent =
+        `第 ${strokeNum + 1} 笔（${reason}）连续出现偏差，先停下来看一眼笔画方向，想清楚再写哦。`;
+      document.getElementById("thinkOverlay").classList.add("active");
+      document.getElementById("statusText").textContent = `❌「${currentChar}」第 ${strokeNum + 1} 笔写错啦，-1 分`;
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modalTitle").innerHTML = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("active");
+    }
+
+    function getGridSize() {
+      const wrap = document.getElementById("writerWrap");
+      return wrap ? Math.max(220, Math.min(wrap.clientWidth || 340, 360)) : 340;
+    }
+
+    function renderBreakdown(strokes) {
+      const grid = document.getElementById("breakdownGrid");
+      grid.innerHTML = "";
+      if (!strokes || !strokes.length) return;
+      const size = 64;
+      strokes.forEach((_, idx) => {
+        const cell = document.createElement("div");
+        cell.className = "breakdown-cell";
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", "0 0 1024 1024");
+        svg.setAttribute("width", size);
+        svg.setAttribute("height", size);
+
+        const g = document.createElementNS(svgNS, "g");
+        g.setAttribute("transform", "scale(1, -1) translate(0, -900)");
+
+        strokes.slice(0, idx + 1).forEach((d, sIdx) => {
+          const path = document.createElementNS(svgNS, "path");
+          path.setAttribute("d", d);
+          path.setAttribute("fill", sIdx === idx ? "#FF7A45" : "#4A4A4A");
+          g.appendChild(path);
+        });
+        svg.appendChild(g);
+        cell.appendChild(svg);
+        const cap = document.createElement("div");
+        cap.textContent = `第${idx + 1}笔`;
+        cell.appendChild(cap);
+        grid.appendChild(cell);
+      });
+    }
+
+    function fetchCharData(ch) {
+      return fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${encodeURIComponent(ch)}.json`)
+        .then((r) => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        });
+    }
+
+    function setStepUI(step) {
+      currentStep = step;
+      document.querySelectorAll(".step-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.step === step);
+        b.classList.remove("pulse-guide");
+      });
+      document.getElementById("dictationBanner").classList.toggle("active", step === "quiz");
+    }
+
+    async function loadCharacter(ch, step = "animate") {
+      if (!ch || !window.HanziWriter) return;
+      currentChar = ch;
+      document.getElementById("pinyinDisplay").textContent = getPinyinText(ch);
+      setStepUI(step);
+      strokeSoftMisses = {};
+      isThinkPaused = false;
+      document.getElementById("thinkOverlay").classList.remove("active");
+      refreshHUD();
+
+      const container = document.getElementById("writerContainer");
+      container.innerHTML = "";
+      writer = null;
+
+      const size = getGridSize();
+
+      try {
+        charData = await fetchCharData(ch);
+        renderBreakdown(charData.strokes || []);
+      } catch (e) {
+        charData = null;
+        document.getElementById("breakdownGrid").innerHTML = "";
+        logDiag(`字库加载提示：${ch} (${e.message})`);
+      }
+
+      const showOutline = step !== "quiz";
+      const showCharacter = step === "animate";
+
+      writer = HanziWriter.create("writerContainer", ch, {
+        width: size,
+        height: size,
+        padding: 16,
+        strokeAnimationSpeed: 1.05,
+        delayBetweenStrokes: 260,
+        strokeColor: "#3A322C",
+        radicalColor: "#FF7A45",
+        outlineColor: "#E5D5C5",
+        drawingColor: "#FF7A45",
+        drawingWidth: 18,
+        showOutline,
+        showCharacter,
+        leniency: 1.9,
+        markMistakeAfterMisses: 3,
+        onLoadCharDataSuccess() {
+          if (step === "animate" && writer) {
+            requestAnimationFrame(() => {
+              document.getElementById("statusText").textContent = `正在播放「${ch}」笔顺动画…`;
+              writer.animateCharacter({
+                onComplete() {
+                  document.getElementById("statusText").textContent = "动画播完啦！请点击上方「2. 描红练习」";
+                  document.getElementById("stepTraceBtn").classList.add("pulse-guide");
+                }
+              });
+            });
+          } else if (step === "trace") {
+            startQuizMode(true);
+          } else if (step === "quiz") {
+            startQuizMode(false);
+          }
+        }
+      });
+    }
+
+    function startQuizMode(isTrace) {
+      if (!writer) return;
+      strokeSoftMisses = {};
+      document.getElementById("statusText").textContent = isTrace
+        ? `请跟着淡色轮廓描红「${currentChar}」（描完自动进入默写）`
+        : `默写挑战：看拼音写出「${currentChar}」`;
+
+      writer.quiz({
+        showHintAfterMisses: isTrace ? 1 : 2,
+        onMistake(data) {
+          if (isThinkPaused) return;
+          const idx = data.strokeNum;
+          strokeSoftMisses[idx] = (strokeSoftMisses[idx] || 0) + 1;
+
+          if (strokeSoftMisses[idx] === 1) {
+            logDiag(`缓冲提醒：字=${currentChar}，第${idx + 1}笔首次偏差（已免扣分）`);
+            document.getElementById("statusText").textContent =
+              `💡 第 ${idx + 1} 笔拐角或钩稍偏一点，再试一次（暂不扣分）`;
+            return;
+          }
+
+          const strokesCount = (charData && charData.strokes && charData.strokes.length) || 0;
+          const hint = idx === strokesCount - 1 ? "收笔/钩段" : "拐角/笔画走向";
+          triggerPenalty(idx, hint);
+        },
+        onCorrectStroke(data) {
+          strokeSoftMisses[data.strokeNum] = 0;
+          document.getElementById("statusText").textContent = `👍 第 ${data.strokeNum + 1} 笔正确！`;
+        },
+        onComplete() {
+          if (isTrace) {
+            recordMemory(currentChar, false);
+            playTone("correct");
+            document.getElementById("statusText").textContent = "👏 描红完成！即将进入默写挑战…";
+            setTimeout(() => {
+              loadCharacter(currentChar, "quiz");
+            }, 900);
+          } else {
+            awardDictationSuccess(currentChar);
+          }
+        }
+      });
+    }
+
+    function startTodayReview() {
+      const queue = getTodayReviewChars();
+      if (!queue.length) {
+        openModal("还没有可复习的字", "先去「手动输入」或「随机练习」练 1 个字，练完就会自动加入今日复习和已学字汇总啦！");
+        return;
+      }
+      appMode = "review";
+      reviewQueue = queue;
+      reviewIndex = 0;
+      showPracticeView();
+      loadCharacter(reviewQueue[0], "quiz");
+    }
+
+    function advanceReviewQueue() {
+      reviewIndex += 1;
+      if (reviewIndex < reviewQueue.length) {
+        loadCharacter(reviewQueue[reviewIndex], "quiz");
+      } else {
+        appMode = "manual";
+        reviewQueue = [];
+        reviewIndex = 0;
+        showHomeView();
+        openModal("🎉 今日复习全部完成！", "今天的复习字都练完啦，太棒了！");
+      }
+    }
+
+    // 导出 / 导入记录
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `练字记录_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("importBtn").onclick = () => {
+      document.getElementById("importFileInput").click();
+    };
+
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = normalizeState(JSON.parse(String(reader.result || "{}")));
+          state = imported;
+          selectedLevel = state.selectedLevel || "easy";
+          randomLevelProgress = state.randomLevelProgress || 0;
+          saveState();
+          syncLevelPills();
+          refreshHUD();
+          openModal("导入成功", `已恢复 <b>${Object.keys(state.memory).length}</b> 个已学字和 <b>${state.score}</b> 分记录！`);
+        } catch (_) {
+          openModal("导入失败", "文件格式不正确，请选择之前导出的练字记录 JSON 文件。");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // 绑定事件
+    const quickEl = document.getElementById("quickChars");
+    QUICK_CHARS.forEach((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quick-char";
+      btn.textContent = ch;
+      btn.onclick = () => {
+        appMode = "manual";
+        showPracticeView();
+        loadCharacter(ch, "animate");
+      };
+      quickEl.appendChild(btn);
+    });
+
+    document.querySelectorAll(".level-pill").forEach((pill) => {
+      pill.onclick = () => {
+        selectedLevel = pill.dataset.level;
+        randomLevelProgress = 0;
+        syncLevelPills();
+        saveState();
+      };
+    });
+
+    document.getElementById("startManualBtn").onclick = () => {
+      const val = document.getElementById("charInput").value.trim().slice(0, 1);
+      if (!val) return;
+      appMode = "manual";
+      showPracticeView();
+      loadCharacter(val, "animate");
+    };
+
+    document.getElementById("charInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const val = e.target.value.trim().slice(0, 1);
+        if (!val) return;
+        appMode = "manual";
+        showPracticeView();
+        loadCharacter(val, "animate");
+      }
+    });
+
+    document.getElementById("startRandomBtn").onclick = () => {
+      appMode = "random";
+      showPracticeView();
+      loadCharacter(pickNextRandomChar(), "animate");
+    };
+
+    document.getElementById("backHomeBtn").onclick = showHomeView;
+
+    document.getElementById("animateBtn").onclick = () => {
+      if (writer) writer.animateCharacter();
+    };
+
+    document.querySelectorAll(".step-btn").forEach((btn) => {
+      btn.onclick = () => loadCharacter(currentChar, btn.dataset.step);
+    });
+
+    document.getElementById("peekBtn").onclick = () => {
+      if (!writer) return;
+      writer.showOutline();
+      setTimeout(() => {
+        if (currentStep === "quiz") writer.hideOutline();
+      }, 1500);
+    };
+
+    document.getElementById("resumeBtn").onclick = () => {
+      isThinkPaused = false;
+      document.getElementById("thinkOverlay").classList.remove("active");
+    };
+
+    document.getElementById("showHintFromOverlayBtn").onclick = () => {
+      isThinkPaused = false;
+      document.getElementById("thinkOverlay").classList.remove("active");
+      if (writer) {
+        writer.showOutline();
+        setTimeout(() => {
+          if (currentStep === "quiz") writer.hideOutline();
+        }, 1500);
+      }
+    };
+
+    document.getElementById("soundToggle").onclick = (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "🔊 音效：开" : "🔇 音效：关";
+    };
+
+    document.getElementById("startReviewBtn").onclick = startTodayReview;
+    document.getElementById("reviewAllBtn").onclick = startTodayReview;
+    document.getElementById("skipReviewBtn").onclick = advanceReviewQueue;
+
+    document.getElementById("certBtn").onclick = () => {
+      openModal(
+        "🏆 荣誉奖状统计",
+        `已学汉字：<b>${Object.keys(state.memory || {}).length}</b> 个<br/>累计积分：<b>${state.score}</b> 分<br/>大红花：<b>${state.flowers}</b> 朵<br/>荣誉奖状：<b>${state.certs}</b> 张`
+      );
+    };
+
+    document.getElementById("modalCloseBtn").onclick = () => {
+      document.getElementById("modalBackdrop").classList.remove("active");
+    };
+
+    window.addEventListener("load", () => {
+      selectedLevel = state.selectedLevel || "easy";
+      randomLevelProgress = state.randomLevelProgress || 0;
+      syncLevelPills();
+      refreshHUD();
+      saveState();
+    });
+  </script>
+</body>
+</html>
